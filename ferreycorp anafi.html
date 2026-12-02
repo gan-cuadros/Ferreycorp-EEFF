@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FERREYCORP S.A.A. | Comando Financiero (2021–2025)</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            tech: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            cat: {
+              dark: '#030F00',
+              yellow: '#EED338',
+              amber: '#E9AF32',
+              cyan: '#20C7F7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --cat-yellow: #EED338;
+      --cat-amber: #E9AF32;
+      --cat-cyan: #20C7F7;
+      --cat-dark: #030F00;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #030F00;
+      color: #030F00;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-tech { font-family: 'Orbitron', sans-serif; }
+
+    /* ============ INTRO OVERLAY CON ANIMACIÓN DE CAMIÓN ============ */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 1.2s cubic-bezier(0.22,1,0.36,1), transform 1.2s cubic-bezier(0.22,1,0.36,1), filter 1.2s;
+    }
+    #intro-overlay.exit {
+      opacity: 0;
+      transform: scale(1.1);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+
+    .intro-bg-image {
+      position: absolute;
+      inset: -10%;
+      background-image: url('https://images.unsplash.com/photo-1579450603912-573e6ca7b67d?q=80&w=1920&auto=format&fit=crop'); 
+      background-size: cover;
+      background-position: center;
+      animation: slowZoom 10s ease-out forwards;
+      filter: brightness(0.35) contrast(1.2) saturate(1.2);
+    }
+    @keyframes slowZoom {
+      0% { transform: scale(1.15) translateY(20px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .intro-overlay-dark {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #030F00 0%, rgba(3,15,0,0.7) 50%, rgba(3,15,0,0.2) 100%);
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--cat-yellow);
+      box-shadow: 0 0 10px var(--cat-yellow);
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .hud-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 8vw, 6rem);
+      letter-spacing: 0.1em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(238,211,56,0.5);
+      position: relative;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: hudReveal 1.5s cubic-bezier(0.22,1,0.36,1) 0.5s forwards;
+    }
+    .hud-title::before {
+      content: 'FERREYCORP';
+      position: absolute;
+      inset: 0;
+      color: var(--cat-yellow);
+      -webkit-text-stroke: 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      animation: glitchText 3s infinite alternate;
+    }
+    @keyframes hudReveal {
+      from { opacity: 0; transform: translateY(40px) scale(0.9); filter: blur(10px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes glitchText {
+      0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+      20% { clip-path: inset(20% 0 80% 0); transform: translate(-5px, 2px); }
+      40% { clip-path: inset(60% 0 20% 0); transform: translate(5px, -2px); }
+      60% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 1px); }
+      80% { clip-path: inset(80% 0 5% 0); transform: translate(2px, -1px); }
+    }
+
+    /* ====== BARRA DE CARGA CON CAMIÓN MINERO ====== */
+    .cyber-loader {
+      width: min(500px, 85vw);
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      position: relative;
+      margin-top: 30px;
+      border-radius: 4px;
+      overflow: visible;
+      opacity: 0;
+      animation: fadeIn 0.5s ease 1.5s forwards;
+    }
+    .cyber-loader-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 0%;
+      background: var(--cat-yellow);
+      box-shadow: 0 0 15px var(--cat-yellow);
+      border-radius: 4px;
+      animation: loadData 10s cubic-bezier(0.65,0,0.35,1) 2s forwards;
+    }
+    @keyframes loadData { to { width: 100%; } }
+
+    .truck-loader {
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 40px;
+      height: auto;
+      animation: truckMove 10s cubic-bezier(0.65,0,0.35,1) 2s forwards;
+      z-index: 20;
+    }
+    @keyframes truckMove {
+      0% { left: 0%; }
+      100% { left: calc(100% - 40px); }
+    }
+    .truck-wheel {
+      transform-origin: center;
+      animation: wheelSpin 1s linear infinite;
+    }
+    @keyframes wheelSpin { to { transform: rotate(360deg); } }
+
+    .enter-btn {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeIn 0.5s ease 3s forwards;
+      margin-top: 40px;
+      pointer-events: none;
+      cursor: not-allowed;
+      transition: all 0.3s ease;
+    }
+    .enter-btn.enabled {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .enter-btn.enabled:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(238,211,56,0.6);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ============ MAIN UI EFFECTS ============ */
+    .cat-hazard-bar {
+      background: repeating-linear-gradient(-45deg, #EED338, #EED338 12px, #030F00 12px, #030F00 24px);
+      height: 6px;
+      width: 100%;
+    }
+
+    .glass-card {
+      background: rgba(16, 30, 12, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(238, 211, 56, 0.15);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(238, 211, 56, 0.5);
+      box-shadow: 0 0 25px rgba(238, 211, 56, 0.2), 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+      transform: translateY(-4px);
+    }
+
+    .glass-header {
+      backdrop-filter: blur(20px);
+      background: rgba(3,15,0,0.85);
+      border-bottom: 1px solid rgba(238,211,56,0.2);
+    }
+
+    .hero-section {
+      position: relative;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 1px solid rgba(238,211,56,0.3);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1579450603912-573e6ca7b67d?q=80&w=1920&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center 40%;
+      transition: transform 0.1s ease-out;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #030F00 0%, rgba(3,15,0,0.85) 45%, transparent 100%);
+    }
+
+    .neon-text {
+      text-shadow: 0 0 5px rgba(238,211,56,0.5), 0 0 20px rgba(238,211,56,0.3);
+    }
+    .neon-border {
+      box-shadow: inset 0 0 10px rgba(238,211,56,0.2), 0 0 15px rgba(238,211,56,0.2);
+      border: 1px solid rgba(238,211,56,0.5);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: #030F00; border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #EED338; border-radius: 6px; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-white">
+
+  <!-- ==================== CINEMATIC INTRO ==================== -->
+  <div id="intro-overlay">
+    <div class="intro-bg-image"></div>
+    <div class="intro-overlay-dark"></div>
+    <div class="scanlines"></div>
+    <div id="particles-container"></div>
+
+    <div class="relative z-20 flex flex-col items-center px-4 text-center mt-10">
+      <!-- Logo -->
+      <svg viewBox="0 0 500 105" class="w-64 sm:w-80 mb-6 drop-shadow-[0_0_20px_rgba(238,211,56,0.4)]" style="opacity:0; animation: hudReveal 1s ease 0.2s forwards;">
+        <rect x="0" y="0" width="375" height="100" fill="#FECB00"/>
+        <text x="187" y="70" font-family="'Arial Black', Arial, sans-serif" font-size="58" font-weight="900" fill="#1a1a1a" text-anchor="middle" letter-spacing="-1.5">Ferreyros</text>
+        <rect x="375" y="0" width="125" height="100" fill="#1a1a1a"/>
+        <text x="437" y="66" font-family="'Arial Black', Arial, sans-serif" font-size="44" font-weight="900" fill="#ffffff" text-anchor="middle">CAT</text>
+        <polygon points="411,100 437,70 463,100" fill="#FECB00"/>
+        <text x="250" y="102" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="3">UNA EMPRESA FERREYCORP</text>
+      </svg>
+
+      <h1 class="hud-title">FERREYCORP</h1>
+      <p class="font-tech text-xs sm:text-sm text-[#20C7F7] tracking-[0.4em] mt-2 mb-6" style="opacity:0; animation: fadeIn 1s ease 1s forwards;">
+        SISTEMA DE INTELIGENCIA FINANCIERA
+      </p>
+
+      <!-- BARRA DE CARGA CON CAMIÓN -->
+      <div class="cyber-loader">
+        <div class="cyber-loader-fill"></div>
+        <svg class="truck-loader" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="20" width="40" height="25" fill="#EED338" stroke="#1a1a1a" stroke-width="2"/>
+          <rect x="15" y="25" width="20" height="12" fill="#030F00" stroke="#1a1a1a" stroke-width="1"/>
+          <rect x="50" y="15" width="50" height="30" fill="#EED338" stroke="#1a1a1a" stroke-width="2"/>
+          <path d="M50 15 L100 15 L95 25 L55 25 Z" fill="#E9AF32" stroke="#1a1a1a" stroke-width="1"/>
+          <rect x="5" y="45" width="100" height="8" fill="#1a1a1a"/>
+          <g class="truck-wheel" style="transform-origin: 30px 50px;">
+            <circle cx="30" cy="50" r="8" fill="#111" stroke="#333" stroke-width="2"/>
+            <circle cx="30" cy="50" r="3" fill="#888"/>
+          </g>
+          <g class="truck-wheel" style="transform-origin: 85px 50px;">
+            <circle cx="85" cy="50" r="8" fill="#111" stroke="#333" stroke-width="2"/>
+            <circle cx="85" cy="50" r="3" fill="#888"/>
+          </g>
+          <circle cx="50" cy="38" r="2" fill="#fff" opacity="0.8"/>
+        </svg>
+      </div>
+
+      <!-- Botón de Acceso (se activa a los 12s) -->
+      <button id="enter-btn" onclick="enterPortal()" class="enter-btn group relative inline-flex items-center gap-3 px-10 py-4 rounded-xl bg-transparent border-2 border-[#EED338] text-[#EED338] font-tech font-bold text-sm tracking-widest overflow-hidden">
+        <span class="relative z-10">ACCEDER AL COMANDO</span>
+        <svg class="w-5 h-5 relative z-10 transition-transform group-hover:translate-x-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        <div class="absolute inset-0 bg-[#EED338] transform scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"></div>
+        <span class="absolute inset-0 flex items-center justify-center z-20 opacity-0 group-hover:opacity-100 transition-opacity text-[#030F00] font-tech font-bold">INICIANDO...</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN PAGE ==================== -->
+  <div id="main-page" class="hidden">
+    
+    <div class="cat-hazard-bar w-full"></div>
+
+    <header class="sticky top-0 z-40 glass-header text-white shadow-2xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+          
+          <div class="flex items-center gap-4">
+            <svg viewBox="0 0 500 105" class="w-36 sm:w-44 shrink-0 drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="375" height="100" fill="#FECB00"/>
+              <text x="187" y="70" font-family="'Arial Black', Arial, sans-serif" font-size="58" font-weight="900" fill="#1a1a1a" text-anchor="middle" letter-spacing="-1.5">Ferreyros</text>
+              <rect x="375" y="0" width="125" height="100" fill="#1a1a1a"/>
+              <text x="437" y="66" font-family="'Arial Black', Arial, sans-serif" font-size="44" font-weight="900" fill="#ffffff" text-anchor="middle">CAT</text>
+              <polygon points="411,100 437,70 463,100" fill="#FECB00"/>
+            </svg>
+            <div class="hidden lg:block">
+              <h1 class="text-base font-display font-extrabold tracking-wider text-white">FERREYCORP S.A.A.</h1>
+              <p class="text-[10px] text-[#EED338] font-tech tracking-widest">HOLO-DASHBOARD v2.0</p>
+            </div>
+          </div>
+
+          <!-- NAVEGACIÓN (SIN OPERACIONES) -->
+          <nav class="flex overflow-x-auto no-scrollbar gap-2" aria-label="Secciones">
+            <button data-tab="resumen" class="tab-btn px-4 py-2 text-xs font-tech font-bold tracking-wider rounded-lg border border-transparent transition-all">
+              <span class="mr-1">◈</span> RESUMEN
+            </button>
+            <button data-tab="bg" class="tab-btn px-4 py-2 text-xs font-tech font-bold tracking-wider rounded-lg border border-transparent transition-all">
+              <span id="nav-lock-bg" class="mr-1 text-[#EED338]">🔒</span> BALANCE G.
+            </button>
+            <button data-tab="egyp" class="tab-btn px-4 py-2 text-xs font-tech font-bold tracking-wider rounded-lg border border-transparent transition-all">
+              <span id="nav-lock-egyp" class="mr-1 text-[#EED338]">🔒</span> G. Y P.
+            </button>
+            <button data-tab="fe" class="tab-btn px-4 py-2 text-xs font-tech font-bold tracking-wider rounded-lg border border-transparent transition-all">
+              <span id="nav-lock-fe" class="mr-1 text-[#EED338]">🔒</span> FLUJO E.
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 bg-white/5 p-1 rounded-xl border border-white/10">
+            <span class="text-[10px] font-tech text-slate-400 pl-2">AÑO:</span>
+            <div id="year-selector" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="portal-toast" class="hidden max-w-7xl w-full mx-auto px-4 mt-4 relative z-50">
+      <div id="portal-toast-inner" class="rounded-xl px-4 py-3 text-xs font-tech tracking-wide flex items-center justify-between shadow-lg border-2">
+        <span id="portal-toast-msg"></span>
+        <button onclick="hideToast()" class="text-sm opacity-70 hover:opacity-100">✕</button>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 relative z-10">
+
+      <!-- HERO SECTION (SOLO BOTÓN FINANCIERO) -->
+      <section class="reveal hero-section min-h-[500px] flex items-center">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        
+        <div class="relative z-10 p-8 sm:p-12 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#EED338]/10 border border-[#EED338]/30 text-[#EED338] text-[10px] font-tech tracking-widest mb-4">
+            <span class="w-2 h-2 rounded-full bg-[#EED338] animate-ping"></span> CONEXIÓN ESTABLECIDA
+          </div>
+          <h2 class="text-4xl sm:text-6xl font-display font-black leading-tight text-white mb-4">
+            EL PODER DE<br>
+            <span class="text-[#EED338] neon-text">MOVER EL PERÚ.</span>
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 mb-8 max-w-lg leading-relaxed">
+            Explora el desempeño consolidado de Ferreycorp S.A.A. Una visión 360° que combina la solidez financiera con el impacto operativo de la maquinaria Caterpillar.
+          </p>
+
+          <div class="flex flex-wrap gap-4">
+            <button onclick="unlockAllAndOpen('bg')" class="px-6 py-3 rounded-lg bg-[#EED338] text-[#030F00] font-tech font-bold text-sm tracking-wider hover:bg-[#E9AF32] transition shadow-[0_0_20px_rgba(238,211,56,0.4)]">
+              INICIAR ANÁLISIS FINANCIERO
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 1: RESUMEN -->
+      <section id="view-resumen" class="space-y-8">
+        
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+
+        <div class="reveal glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <div class="absolute -top-40 -right-40 w-96 h-96 bg-[#EED338]/10 rounded-full blur-3xl"></div>
+          
+          <div class="relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-6 mb-6">
+              <div>
+                <span class="px-2 py-1 text-[10px] font-tech font-bold tracking-widest rounded bg-[#20C7F7] text-[#030F00]">MÓDULOS CLASIFICADOS</span>
+                <h3 class="text-2xl font-display font-bold text-white mt-2">Desbloquear Estados Financieros</h3>
+                <p class="text-xs text-slate-400 mt-1">Accede a los datos auditados (2021-2025) con análisis vertical y horizontal.</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span id="unlock-counter-badge" class="text-xs font-tech text-[#EED338]">0 / 3 DESBLOQUEADOS</span>
+                <button onclick="unlockAllAndOpen('bg')" class="px-4 py-2 rounded border border-[#EED338] text-[#EED338] font-tech font-bold text-xs hover:bg-[#EED338] hover:text-[#030F00] transition">
+                  ACCESO TOTAL
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div id="gate-card-bg" class="glass-card rounded-xl p-5 border border-white/10 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-tech text-[#EED338]">01 // SITUACIÓN FINANCIERA</span>
+                    <span id="status-badge-bg" class="text-[9px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">BLOQUEADO</span>
+                  </div>
+                  <h4 class="text-lg font-display font-bold text-white">Balance General</h4>
+                  <p class="text-xs text-slate-400 mt-2">Activos, pasivos y patrimonio. Radiografía de la estructura de capital.</p>
+                </div>
+                <button id="gate-btn-bg" onclick="handleGateAction('bg')" class="mt-5 w-full py-2.5 rounded font-tech font-bold text-xs tracking-wider bg-white/5 border border-white/10 hover:border-[#EED338] hover:text-[#EED338] transition">DESBLOQUEAR</button>
+              </div>
+
+              <div id="gate-card-egyp" class="glass-card rounded-xl p-5 border border-white/10 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-tech text-[#E9AF32]">02 // RESULTADOS</span>
+                    <span id="status-badge-egyp" class="text-[9px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">BLOQUEADO</span>
+                  </div>
+                  <h4 class="text-lg font-display font-bold text-white">Ganancias y Pérdidas</h4>
+                  <p class="text-xs text-slate-400 mt-2">Ingresos, márgenes, EBIT y utilidad neta. El pulso de la rentabilidad.</p>
+                </div>
+                <button id="gate-btn-egyp" onclick="handleGateAction('egyp')" class="mt-5 w-full py-2.5 rounded font-tech font-bold text-xs tracking-wider bg-white/5 border border-white/10 hover:border-[#E9AF32] hover:text-[#E9AF32] transition">DESBLOQUEAR</button>
+              </div>
+
+              <div id="gate-card-fe" class="glass-card rounded-xl p-5 border border-white/10 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-[10px] font-tech text-[#20C7F7]">03 // LIQUIDEZ</span>
+                    <span id="status-badge-fe" class="text-[9px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30">BLOQUEADO</span>
+                  </div>
+                  <h4 class="text-lg font-display font-bold text-white">Flujo de Efectivo</h4>
+                  <p class="text-xs text-slate-400 mt-2">Generación de caja operativa, inversiones (CAPEX) y financiamiento.</p>
+                </div>
+                <button id="gate-btn-fe" onclick="handleGateAction('fe')" class="mt-5 w-full py-2.5 rounded font-tech font-bold text-xs tracking-wider bg-white/5 border border-white/10 hover:border-[#20C7F7] hover:text-[#20C7F7] transition">DESBLOQUEAR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-6">
+              <div>
+                <h3 class="text-lg font-display font-bold text-white">Evolución de Ingresos y Resultados</h3>
+                <p class="text-xs text-slate-400 font-tech">CIFRAS EN MILLONES DE SOLES (S/ MM)</p>
+              </div>
+            </div>
+            <div class="relative h-80 w-full"><canvas id="chart-overview-bars"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 glass-card rounded-2xl p-6">
+            <div class="mb-6">
+              <h3 class="text-lg font-display font-bold text-white">Márgenes de Rentabilidad</h3>
+              <p class="text-xs text-slate-400 font-tech">% SOBRE INGRESOS OPERATIVOS</p>
+            </div>
+            <div class="relative h-80 w-full"><canvas id="chart-overview-margins"></canvas></div>
+          </div>
+        </div>
+
+        <div class="reveal glass-card rounded-2xl p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-lg bg-[#EED338] flex items-center justify-center text-[#030F00]">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-xl font-display font-bold text-white">Hallazgos Estratégicos Clave</h3>
+              <p class="text-xs text-slate-400 font-tech">SÍNTESIS EJECUTIVA 2021-2025</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#EED338]/50 transition">
+              <div class="text-[10px] font-tech text-[#EED338] mb-1">EXPANSIÓN COMERCIAL</div>
+              <div class="text-2xl font-display font-bold text-white mb-2">+27.95%</div>
+              <p class="text-xs text-slate-400 leading-relaxed">Crecimiento sostenido en ingresos operativos, alcanzando S/ 7,792M en 2025.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#E9AF32]/50 transition">
+              <div class="text-[10px] font-tech text-[#E9AF32] mb-1">PRESIÓN EN MÁRGENES</div>
+              <div class="text-2xl font-display font-bold text-white mb-2">8.05% EBIT</div>
+              <p class="text-xs text-slate-400 leading-relaxed">El margen operativo retrocedió desde 11.28% (2024) por incremento en costos.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#20C7F7]/50 transition">
+              <div class="text-[10px] font-tech text-[#20C7F7] mb-1">COBERTURA CAMBIARIA</div>
+              <div class="text-2xl font-display font-bold text-white mb-2">+S/ 161.7M</div>
+              <p class="text-xs text-slate-400 leading-relaxed">Ganancia neta por diferencia en cambio que amortiguó la compresión operativa.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-white/5 border border-white/10 hover:border-emerald-500/50 transition">
+              <div class="text-[10px] font-tech text-emerald-400 mb-1">GENERACIÓN DE CAJA</div>
+              <div class="text-2xl font-display font-bold text-white mb-2">S/ 938.4M</div>
+              <p class="text-xs text-slate-400 leading-relaxed">Sólido flujo operativo financiando CAPEX (S/ 577M) y dividendos (S/ 295M).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MÓDULOS DINÁMICOS (BG, EGYP, FE) -->
+      <section id="view-bg" class="hidden space-y-6"></section>
+      <section id="view-egyp" class="hidden space-y-6"></section>
+      <section id="view-fe" class="hidden space-y-6"></section>
+
+    </main>
+
+    <footer class="glass-header mt-12 border-t border-[#EED338]/20">
+      <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-tech">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-sm bg-[#EED338]"></span>
+          <span class="font-bold text-white">FERREYCORP S.A.A.</span>
+          <span>&bull; PORTAL DE INTELIGENCIA DE NEGOCIOS</span>
+        </div>
+        <div>NIIF / SMV PERÚ &bull; DATOS AUDITADOS 2021-2025</div>
+      </div>
+      <div class="cat-hazard-bar"></div>
+    </footer>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const YEARS = [2021, 2022, 2023, 2024, 2025];
+
+    const MODULE_META = {
+      bg: { key: 'bg', title: 'Balance General (BG)', subtitle: 'Estado de Situación Financiera Consolidado — Miles de Soles (S/ 000)', verticalBaseName: 'Total Activo' },
+      egyp: { key: 'egyp', title: 'Estado de Ganancias y Pérdidas (E. G y P)', subtitle: 'Estado de Resultados Integrales Consolidado — Miles de Soles (S/ 000)', verticalBaseName: 'Total Ingresos Operativos' },
+      fe: { key: 'fe', title: 'Estado de Flujos de Efectivo (F.E)', subtitle: 'Flujos de Operación, Inversión y Financiamiento — Miles de Soles (S/ 000)', verticalBaseName: 'Cobranzas a Clientes y Terceros' }
+    };
+
+    const DATA = {
+      bg: [
+        { type: 'section', label: 'ACTIVO CORRIENTE' },
+        { label: 'Efectivo y equivalentes de efectivo', values: [215761, 192015, 219097, 248259, 280218] },
+        { label: 'Cuentas por cobrar comerciales', values: [1014738, 1292084, 1344509, 1159227, 1013592] },
+        { label: 'Otros activos corrientes', values: [198194, 208814, 199757, 214019, 213686] },
+        { label: 'Inventarios / existencias', values: [2081635, 2207441, 2256442, 2519944, 2500329] },
+        { label: 'Gastos pagados por anticipado', values: [40259, 39588, 33991, 32057, 28209] },
+        { label: 'Activos disponibles para la venta', values: [15671, 14750, 2777, 792, 7805] },
+        { type: 'subtotal', label: 'TOTAL ACTIVO CORRIENTE', values: [3566258, 3954692, 4056573, 4174298, 4043839] },
+        { type: 'section', label: 'ACTIVO NO CORRIENTE' },
+        { label: 'Cuentas por cobrar comerciales LP', values: [40664, 37915, 36798, 27077, 46398] },
+        { label: 'Otros activos no corrientes', values: [48692, 46024, 40089, 23241, 2428] },
+        { label: 'Inversiones en negocio conjunto y asociadas', values: [19754, 20702, 23318, 34341, 41222] },
+        { label: 'Inmuebles, maquinaria y equipo', values: [1699530, 1647998, 1825623, 2079268, 2196056] },
+        { label: 'Intangibles', values: [257615, 231178, 208761, 181280, 155961] },
+        { label: 'Crédito mercantil', values: [180097, 159151, 156459, 155843, 152235] },
+        { label: 'Activo diferido por impuesto a las ganancias', values: [174728, 151096, 177253, 192513, 188358] },
+        { type: 'subtotal', label: 'TOTAL ACTIVO NO CORRIENTE', values: [2421080, 2294064, 2468301, 2693563, 2782658] },
+        { type: 'total', label: 'TOTAL ACTIVO', values: [5987338, 6248756, 6524874, 6867861, 6826497], isBase: true },
+        { type: 'section', label: 'PASIVO CORRIENTE' },
+        { label: 'Obligaciones financieras CP', values: [704009, 1111638, 1563124, 1326943, 1153980] },
+        { label: 'Pasivo por arrendamiento CP', values: [41041, 36785, 26843, 20694, 18808] },
+        { label: 'Cuentas por pagar comerciales', values: [782171, 782406, 791976, 670519, 685225] },
+        { label: 'Otros pasivos corrientes', values: [613453, 547395, 553115, 710365, 781433] },
+        { label: 'Impuesto a las ganancias por pagar', values: [71569, 51336, 23486, 15714, 1575] },
+        { type: 'subtotal', label: 'TOTAL PASIVO CORRIENTE', values: [2212243, 2529560, 2958544, 2744235, 2641021] },
+        { type: 'section', label: 'PASIVO NO CORRIENTE' },
+        { label: 'Obligaciones financieras LP', values: [1183877, 1048083, 752004, 1006621, 992290] },
+        { label: 'Pasivo por arrendamiento LP', values: [78365, 41473, 16281, 44492, 43158] },
+        { label: 'Otros pasivos a largo plazo', values: [1009, 2279, 1654, 2177, 24408] },
+        { label: 'Pasivo diferido por impuesto a las ganancias', values: [162475, 133287, 129014, 136482, 136569] },
+        { label: 'Ingresos diferidos', values: [7213, 5737, 2656, 727, 463] },
+        { type: 'subtotal', label: 'TOTAL PASIVO NO CORRIENTE', values: [1432939, 1230859, 901609, 1190499, 1196888] },
+        { type: 'subtotal', label: 'TOTAL PASIVO', values: [3645182, 3760419, 3860153, 3934734, 3837909] },
+        { type: 'section', label: 'PATRIMONIO NETO' },
+        { label: 'Capital emitido', values: [958894, 946063, 946063, 946063, 946063] },
+        { label: 'Acciones de tesorería', values: [-12832, -1104, -12311, 0, 0] },
+        { label: 'Capital adicional', values: [43710, 42521, 27743, 52405, 52405] },
+        { label: 'Reserva legal', values: [211631, 211631, 211631, 211631, 211631] },
+        { label: 'Otras reservas del patrimonio', values: [375462, 350688, 341150, 344091, 312331] },
+        { label: 'Resultados acumulados', values: [765291, 938538, 1150445, 1378937, 1466158] },
+        { type: 'subtotal', label: 'TOTAL PATRIMONIO', values: [2342156, 2488337, 2664721, 2933127, 2988588] },
+        { type: 'total', label: 'TOTAL PASIVO Y PATRIMONIO', values: [5987338, 6248756, 6524874, 6867861, 6826497] }
+      ],
+      egyp: [
+        { type: 'section', label: 'INGRESOS Y MARGEN BRUTO' },
+        { label: 'Ingresos por ventas', values: [6088728, 6576381, 6941855, 7582216, 7791560] },
+        { label: 'Otros ingresos operativos', values: [1349, 1148, 2656, 764, 866] },
+        { type: 'subtotal', label: 'TOTAL INGRESOS OPERATIVOS', values: [6090077, 6577529, 6944511, 7582980, 7792426], isBase: true },
+        { label: 'Costo de ventas', values: [-4447526, -4884725, -5137031, -5586671, -5999267] },
+        { type: 'subtotal', label: 'UTILIDAD BRUTA', values: [1642551, 1692804, 1807480, 1996309, 1793159] },
+        { type: 'section', label: 'OPERACIÓN Y RESULTADO OPERATIVO (EBIT)' },
+        { label: 'Gastos de venta', values: [-573119, -680134, -739825, -776862, -805766] },
+        { label: 'Gastos administrativos', values: [-304329, -354469, -375528, -381361, -376054] },
+        { label: 'Otros ingresos y gastos, neto', values: [8147, 1089, 7916, 17241, 15824] },
+        { type: 'subtotal', label: 'UTILIDAD OPERATIVA', values: [773250, 659290, 700043, 855327, 627163] },
+        { type: 'section', label: 'RESULTADO FINANCIERO Y CAMBIARIO' },
+        { label: 'Participación en resultados de negocio conjunto', values: [1863, 917, 2617, 2689, 6968] },
+        { label: 'Ingresos financieros', values: [20437, 24883, 31794, 39066, 35799] },
+        { label: 'Gastos financieros', values: [-70318, -76412, -109838, -126844, -122075] },
+        { label: 'Diferencia en cambio, neta', values: [-124544, 33505, 29066, -43040, 161656] },
+        { type: 'subtotal', label: 'UTILIDAD ANTES DE IMPUESTOS', values: [600688, 642183, 653682, 727198, 709511] },
+        { type: 'section', label: 'IMPUESTOS Y UTILIDAD NETA' },
+        { label: 'Gasto por impuesto a las ganancias', values: [-187485, -222802, -221730, -239871, -232311] },
+        { type: 'subtotal', label: 'UTILIDAD DE OPERACIONES CONTINUADAS', values: [413203, 419381, 431952, 487327, 477200] },
+        { label: 'Resultado de operaciones discontinuadas', values: [-37149, -502, 1899, 1476, 3303] },
+        { type: 'total', label: 'UTILIDAD NETA DEL AÑO', values: [376054, 418879, 433851, 488803, 480503] }
+      ],
+      fe: [
+        { type: 'section', label: 'ACTIVIDADES DE OPERACIÓN' },
+        { label: 'Cobranzas a clientes y terceros', values: [5966820, 6128911, 6817214, 7983056, 7737151], isBase: true },
+        { label: 'Pagos a proveedores', values: [-4664565, -5133281, -5328086, -5737012, -5562870] },
+        { label: 'Pagos a trabajadores y otros', values: [-650050, -785098, -861677, -895754, -996789] },
+        { label: 'Pagos por impuesto a las ganancias', values: [-202321, -196087, -262848, -302555, -239121] },
+        { label: 'Pagos de otros tributos', values: [-13019, -18026, 0, 0, 0] },
+        { type: 'subtotal', label: 'FLUJO NETO DE OPERACIÓN', values: [436865, -3581, 364603, 1047735, 938371] },
+        { type: 'section', label: 'ACTIVIDADES DE INVERSIÓN' },
+        { label: 'Adquisición de inmuebles, maquinaria y equipo', values: [-104308, -59890, -168537, -589483, -577233] },
+        { label: 'Adquisición de intangibles', values: [-6856, -4878, -10506, -5545, -6157] },
+        { label: 'Adquisición de inversión en asociada', values: [0, 0, 0, -8334, 0] },
+        { label: 'Liquidación o venta de otras inversiones', values: [0, 0, 35, 0, 0] },
+        { label: 'Venta de inmuebles, maquinaria y equipo', values: [2243, 101036, 4532, 4727, 2787] },
+        { type: 'subtotal', label: 'FLUJO NETO DE INVERSIÓN', values: [-108921, 36268, -174476, -598635, -580603] },
+        { type: 'section', label: 'ACTIVIDADES DE FINANCIAMIENTO' },
+        { label: 'Obtención de obligaciones financieras', values: [3367701, 2946947, 2575563, 4667991, 4661065] },
+        { label: 'Pago de obligaciones financieras', values: [-3364042, -2582767, -2307711, -4684967, -4595855] },
+        { label: 'Pago de pasivos por arrendamiento', values: [-55893, -54613, -50085, -38823, -29311] },
+        { label: 'Intereses pagados', values: [-74106, -67801, -107187, -114487, -93010] },
+        { label: 'Dividendos pagados', values: [-186369, -245577, -231184, -260311, -295024] },
+        { label: 'Compra / venta de acciones de tesorería', values: [-23661, -2293, -25394, 36973, 0] },
+        { type: 'subtotal', label: 'FLUJO NETO DE FINANCIAMIENTO', values: [-336370, -6104, -145998, -393624, -352135] },
+        { type: 'section', label: 'CONCILIACIÓN DE EFECTIVO' },
+        { label: 'AUMENTO / DISMINUCIÓN NETO DE EFECTIVO', values: [-8426, 26583, 44129, 55476, 5633] },
+        { label: 'Efecto de diferencia en cambio sobre efectivo', values: [-32001, -50329, -17048, -26314, 26326] },
+        { label: 'Efectivo al inicio del año', values: [256188, 215761, 192015, 219097, 248259] },
+        { type: 'total', label: 'EFECTIVO AL FINAL DEL AÑO', values: [215761, 192015, 219096, 248259, 280218] }
+      ]
+    };
+
+    const state = {
+      selectedYear: 2025,
+      activeTab: 'resumen',
+      unlocked: { bg: false, egyp: false, fe: false },
+      subTabs: { bg: 'raw', egyp: 'raw', fe: 'raw' },
+      searchQuery: { bg: '', egyp: '', fe: '' },
+      ahPeriodIndex: 3
+    };
+
+    const AH_PERIODS = [
+      { label: '22 / 21', curr: 1, prev: 0, desc: 'Variación 2022 vs. 2021' },
+      { label: '23 / 22', curr: 2, prev: 1, desc: 'Variación 2023 vs. 2022' },
+      { label: '24 / 23', curr: 3, prev: 2, desc: 'Variación 2024 vs. 2023' },
+      { label: '25 / 24', curr: 4, prev: 3, desc: 'Variación 2025 vs. 2024' },
+      { label: '25 / 21', curr: 4, prev: 0, desc: 'Variación acumulada 2025 vs. 2021' }
+    ];
+
+    const charts = {};
+
+    const fmtInt = (val) => {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const rounded = Math.round(val);
+      return rounded < 0 ? `(${Math.abs(rounded).toLocaleString('en-US')})` : rounded.toLocaleString('en-US');
+    };
+    const fmtMillions = (val) => {
+      const m = val / 1000;
+      const absM = Math.abs(m).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      return m < 0 ? `-S/ ${absM}M` : `S/ ${absM}M`;
+    };
+    const fmtPct = (val, showSign = false) => {
+      if (val === null || val === undefined || !isFinite(val)) return 'N/A';
+      const sign = showSign && val > 0 ? '+' : '';
+      return `${sign}${val.toFixed(2)}%`;
+    };
+    const getVals = (sec, label) => {
+      const found = DATA[sec].find(r => r.label === label);
+      return found ? found.values : [0, 0, 0, 0, 0];
+    };
+    const toM = (arr) => arr.map(v => +(v / 1000).toFixed(1));
+
+    function createParticles() {
+      const container = document.getElementById('particles-container');
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 4 + 1;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        p.style.animationDelay = (Math.random() * 2) + 's';
+        container.appendChild(p);
+      }
+    }
+
+    // Habilitar el botón después de 12 segundos
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const btn = document.getElementById('enter-btn');
+        if (btn) btn.classList.add('enabled');
+      }, 12000);
+    });
+
+    function enterPortal() {
+      const overlay = document.getElementById('intro-overlay');
+      overlay.classList.add('exit');
+      document.getElementById('main-page').classList.remove('hidden');
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        document.body.style.overflow = '';
+        observeReveals();
+      }, 1200);
+    }
+
+    function showToast(message, tone = 'info') {
+      const toast = document.getElementById('portal-toast');
+      const inner = document.getElementById('portal-toast-inner');
+      const msg = document.getElementById('portal-toast-msg');
+      msg.textContent = message;
+      inner.className = 'rounded-xl px-4 py-3 text-xs font-tech tracking-wide flex items-center justify-between shadow-lg border-2 ' + (
+        tone === 'warning' ? 'bg-[#1A1A1A] text-[#EED338] border-[#EED338]' : 'bg-[#030F00] text-[#20C7F7] border-[#20C7F7]'
+      );
+      toast.classList.remove('hidden');
+    }
+    function hideToast() { document.getElementById('portal-toast').classList.add('hidden'); }
+
+    function updateUnlockUI() {
+      const keys = ['bg', 'egyp', 'fe'];
+      const unlockedCount = keys.filter(k => state.unlocked[k]).length;
+      document.getElementById('unlock-counter-badge').textContent = `${unlockedCount} / 3 DESBLOQUEADOS`;
+
+      keys.forEach(k => {
+        const isUnlocked = state.unlocked[k];
+        const navLock = document.getElementById(`nav-lock-${k}`);
+        const badge = document.getElementById(`status-badge-${k}`);
+        const gateBtn = document.getElementById(`gate-btn-${k}`);
+        const gateCard = document.getElementById(`gate-card-${k}`);
+
+        if (navLock) navLock.textContent = isUnlocked ? '🔓' : '🔒';
+        if (badge) {
+          badge.textContent = isUnlocked ? 'DESBLOQUEADO' : 'BLOQUEADO';
+          badge.className = isUnlocked ? 'text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'text-[9px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30';
+        }
+        if (gateBtn) {
+          gateBtn.textContent = isUnlocked ? 'ABRIR MÓDULO' : 'DESBLOQUEAR';
+          gateBtn.className = isUnlocked ? 'mt-5 w-full py-2.5 rounded font-tech font-bold text-xs tracking-wider bg-[#EED338] text-[#030F00] transition' : 'mt-5 w-full py-2.5 rounded font-tech font-bold text-xs tracking-wider bg-white/5 border border-white/10 hover:border-[#EED338] hover:text-[#EED338] transition';
+        }
+        if (gateCard && isUnlocked) gateCard.classList.add('neon-border');
+      });
+    }
+
+    function unlockSection(key) {
+      if (!state.unlocked[key]) {
+        state.unlocked[key] = true;
+        updateUnlockUI();
+        renderModuleSection(key);
+      }
+    }
+
+    function handleGateAction(key) {
+      const wasLocked = !state.unlocked[key];
+      unlockSection(key);
+      setTab(key);
+      if (wasLocked) showToast(`MÓDULO ${MODULE_META[key].title.toUpperCase()} EN LÍNEA.`, 'success');
+    }
+
+    function unlockAllAndOpen(targetTab = 'bg') {
+      ['bg', 'egyp', 'fe'].forEach(k => unlockSection(k));
+      setTab(targetTab);
+      showToast('ACCESO TOTAL CONCEDIDO. TODOS LOS MÓDULOS EN LÍNEA.', 'success');
+    }
+
+    function setTab(tabId) {
+      if (tabId !== 'resumen' && !state.unlocked[tabId]) {
+        showToast(`ACCESO DENEGADO. Desbloquee el módulo desde el Resumen.`, 'warning');
+        return;
+      }
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabId;
+        if (isTarget) {
+          btn.classList.add('bg-[#EED338]/20', 'text-[#EED338]', 'border-[#EED338]');
+          btn.classList.remove('text-slate-400', 'border-transparent', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-[#EED338]/20', 'text-[#EED338]', 'border-[#EED338]');
+          btn.classList.add('text-slate-400', 'border-transparent', 'hover:text-white');
+        }
+      });
+      
+      ['resumen', 'bg', 'egyp', 'fe'].forEach(section => {
+        const el = document.getElementById(`view-${section}`);
+        if (section === tabId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      if (tabId !== 'resumen') renderModuleSection(tabId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    function renderYearSelector() {
+      const container = document.getElementById('year-selector');
+      container.innerHTML = YEARS.map(yr => {
+        const active = yr === state.selectedYear;
+        return `<button onclick="setYear(${yr})" class="px-3 py-1 text-xs font-tech font-bold rounded transition ${active ? 'bg-[#EED338] text-[#030F00]' : 'text-slate-400 hover:text-white hover:bg-white/10'}">${yr}</button>`;
+      }).join('');
+    }
+
+    function setYear(yr) {
+      state.selectedYear = yr;
+      renderYearSelector();
+      renderKPIs();
+      ['bg', 'egyp', 'fe'].forEach(k => { if (state.unlocked[k]) renderModuleSection(k); });
+    }
+
+    function renderKPIs() {
+      const idx = YEARS.indexOf(state.selectedYear);
+      const prevIdx = idx > 0 ? idx - 1 : null;
+
+      const rev = getVals('egyp', 'TOTAL INGRESOS OPERATIVOS');
+      const ebit = getVals('egyp', 'UTILIDAD OPERATIVA');
+      const net = getVals('egyp', 'UTILIDAD NETA DEL AÑO');
+      const assets = getVals('bg', 'TOTAL ACTIVO');
+      const cfo = getVals('fe', 'FLUJO NETO DE OPERACIÓN');
+
+      const calcYoY = (arr) => {
+        if (prevIdx === null) return null;
+        const curr = arr[idx], prev = arr[prevIdx];
+        if (prev === 0) return null;
+        return ((curr - prev) / Math.abs(prev)) * 100;
+      };
+
+      const kpis = [
+        { title: 'INGRESOS OP.', value: fmtMillions(rev[idx]), sub: `S/ ${fmtInt(rev[idx])} mil`, yoy: calcYoY(rev), color: '#EED338' },
+        { title: 'EBIT', value: fmtMillions(ebit[idx]), sub: `Margen: ${((ebit[idx] / rev[idx]) * 100).toFixed(2)}%`, yoy: calcYoY(ebit), color: '#E9AF32' },
+        { title: 'UTILIDAD NETA', value: fmtMillions(net[idx]), sub: `Margen: ${((net[idx] / rev[idx]) * 100).toFixed(2)}%`, yoy: calcYoY(net), color: '#20C7F7' },
+        { title: 'TOTAL ACTIVOS', value: fmtMillions(assets[idx]), sub: `S/ ${fmtInt(assets[idx])} mil`, yoy: calcYoY(assets), color: '#ffffff' },
+        { title: 'FLUJO OPERATIVO', value: fmtMillions(cfo[idx]), sub: `Caja: ${((cfo[idx] / net[idx]) * 100).toFixed(0)}% Ut. Neta`, yoy: calcYoY(cfo), color: '#10B981' }
+      ];
+
+      document.getElementById('kpi-grid').innerHTML = kpis.map(k => {
+        let yoyHtml = `<span class="text-[10px] font-tech px-1.5 py-0.5 rounded bg-white/10 text-slate-400">BASE</span>`;
+        if (k.yoy !== null) {
+          const isPos = k.yoy >= 0;
+          yoyHtml = `<span class="text-[10px] font-tech px-1.5 py-0.5 rounded ${isPos ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">${isPos ? '▲' : '▼'} ${fmtPct(k.yoy, true)}</span>`;
+        }
+        return `
+          <div class="glass-card rounded-xl p-4 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-0.5" style="background-color: ${k.color}"></div>
+            <div class="flex justify-between items-start mb-2">
+              <span class="text-[10px] font-tech text-slate-400 tracking-wider">${k.title}</span>
+              ${yoyHtml}
+            </div>
+            <div class="text-xl font-display font-bold text-white mb-1">${k.value}</div>
+            <div class="text-[10px] font-tech text-slate-500">${k.sub}</div>
+          </div>`;
+      }).join('');
+      attachTilt();
+    }
+
+    function buildHighlights(secKey, subTab) {
+      const yr = state.selectedYear;
+      const idx = YEARS.indexOf(yr);
+      const prevIdx = idx > 0 ? idx - 1 : null;
+      const ahP = AH_PERIODS[state.ahPeriodIndex];
+      const pctChange = (arr, cIdx, pIdx) => {
+        if (pIdx === null || arr[pIdx] === 0) return null;
+        return ((arr[cIdx] - arr[pIdx]) / Math.abs(arr[pIdx])) * 100;
+      };
+
+      if (secKey === 'bg') {
+        const totA = getVals('bg', 'TOTAL ACTIVO');
+        const ac = getVals('bg', 'TOTAL ACTIVO CORRIENTE');
+        const anc = getVals('bg', 'TOTAL ACTIVO NO CORRIENTE');
+        const pat = getVals('bg', 'TOTAL PATRIMONIO');
+        const inv = getVals('bg', 'Inventarios / existencias');
+
+        if (subTab === 'raw') return [
+          { label: `Total Activo (${yr})`, value: fmtMillions(totA[idx]), note: `Corriente: ${fmtMillions(ac[idx])} | No Corriente: ${fmtMillions(anc[idx])}`, color: '#EED338' },
+          { label: `Inventarios (${yr})`, value: fmtMillions(inv[idx]), note: `Capital de trabajo operativo`, color: '#E9AF32' },
+          { label: `Patrimonio Neto (${yr})`, value: fmtMillions(pat[idx]), note: `Respaldo financiero total`, color: '#20C7F7' }
+        ];
+        if (subTab === 'vertical') return [
+          { label: `Activo Corriente / Activo (${yr})`, value: fmtPct((ac[idx] / totA[idx]) * 100), note: `Liquidez estructural`, color: '#EED338' },
+          { label: `Peso de Inventarios (${yr})`, value: fmtPct((inv[idx] / totA[idx]) * 100), note: `Rotación de existencias`, color: '#E9AF32' },
+          { label: `Autonomía Patrimonial (${yr})`, value: fmtPct((pat[idx] / totA[idx]) * 100), note: `Apalancamiento`, color: '#20C7F7' }
+        ];
+        return [
+          { label: `Var. Total Activo (${ahP.label})`, value: fmtPct(pctChange(totA, ahP.curr, ahP.prev), true), note: `${fmtMillions(totA[ahP.curr] - totA[ahP.prev])}`, color: '#EED338' },
+          { label: `Var. Patrimonio (${ahP.label})`, value: fmtPct(pctChange(pat, ahP.curr, ahP.prev), true), note: `${fmtMillions(pat[ahP.curr] - pat[ahP.prev])}`, color: '#20C7F7' },
+          { label: `Var. Inventarios (${ahP.label})`, value: fmtPct(pctChange(inv, ahP.curr, ahP.prev), true), note: `${fmtMillions(inv[ahP.curr] - inv[ahP.prev])}`, color: '#E9AF32' }
+        ];
+      }
+
+      if (secKey === 'egyp') {
+        const rev = getVals('egyp', 'TOTAL INGRESOS OPERATIVOS');
+        const gross = getVals('egyp', 'UTILIDAD BRUTA');
+        const ebit = getVals('egyp', 'UTILIDAD OPERATIVA');
+        const net = getVals('egyp', 'UTILIDAD NETA DEL AÑO');
+
+        if (subTab === 'raw') return [
+          { label: `Ingresos (${yr})`, value: fmtMillions(rev[idx]), note: `Utilidad Bruta: ${fmtMillions(gross[idx])}`, color: '#EED338' },
+          { label: `EBIT (${yr})`, value: fmtMillions(ebit[idx]), note: `Resultado operativo puro`, color: '#E9AF32' },
+          { label: `Utilidad Neta (${yr})`, value: fmtMillions(net[idx]), note: `Resultado final del ejercicio`, color: '#20C7F7' }
+        ];
+        if (subTab === 'vertical') return [
+          { label: `Margen Bruto (${yr})`, value: fmtPct((gross[idx] / rev[idx]) * 100), note: `Eficiencia directa`, color: '#EED338' },
+          { label: `Margen Operativo (${yr})`, value: fmtPct((ebit[idx] / rev[idx]) * 100), note: `Eficiencia operativa`, color: '#E9AF32' },
+          { label: `Margen Neto (${yr})`, value: fmtPct((net[idx] / rev[idx]) * 100), note: `Rentabilidad final`, color: '#20C7F7' }
+        ];
+        return [
+          { label: `Var. Ingresos (${ahP.label})`, value: fmtPct(pctChange(rev, ahP.curr, ahP.prev), true), note: `${fmtMillions(rev[ahP.curr] - rev[ahP.prev])}`, color: '#EED338' },
+          { label: `Var. EBIT (${ahP.label})`, value: fmtPct(pctChange(ebit, ahP.curr, ahP.prev), true), note: `${fmtMillions(ebit[ahP.curr] - ebit[ahP.prev])}`, color: '#E9AF32' },
+          { label: `Var. Utilidad Neta (${ahP.label})`, value: fmtPct(pctChange(net, ahP.curr, ahP.prev), true), note: `${fmtMillions(net[ahP.curr] - net[ahP.prev])}`, color: '#20C7F7' }
+        ];
+      }
+
+      const cfo = getVals('fe', 'FLUJO NETO DE OPERACIÓN');
+      const cfi = getVals('fe', 'FLUJO NETO DE INVERSIÓN');
+      const cff = getVals('fe', 'FLUJO NETO DE FINANCIAMIENTO');
+      const endCash = getVals('fe', 'EFECTIVO AL FINAL DEL AÑO');
+      const coll = getVals('fe', 'Cobranzas a clientes y terceros');
+
+      if (subTab === 'raw') return [
+        { label: `Flujo Operativo (${yr})`, value: fmtMillions(cfo[idx]), note: `Cobranzas: ${fmtMillions(coll[idx])}`, color: '#EED338' },
+        { label: `Flujo Inversión (${yr})`, value: fmtMillions(cfi[idx]), note: `CAPEX y adquisiciones`, color: '#E9AF32' },
+        { label: `Efectivo Final (${yr})`, value: fmtMillions(endCash[idx]), note: `Liquidez disponible`, color: '#20C7F7' }
+      ];
+      if (subTab === 'vertical') return [
+        { label: `Flujo Op. / Cobranzas (${yr})`, value: fmtPct((cfo[idx] / coll[idx]) * 100), note: `Eficiencia de cobro`, color: '#EED338' },
+        { label: `Pagos Prov. / Cobranzas (${yr})`, value: fmtPct((Math.abs(getVals('fe', 'Pagos a proveedores')[idx]) / coll[idx]) * 100), note: `Ciclo de pagos`, color: '#E9AF32' },
+        { label: `Inversión / Cobranzas (${yr})`, value: fmtPct((cfi[idx] / coll[idx]) * 100), note: `Reinversión`, color: '#20C7F7' }
+      ];
+      return [
+        { label: `Var. Flujo Op. (${ahP.label})`, value: fmtPct(pctChange(cfo, ahP.curr, ahP.prev), true), note: `${fmtMillions(cfo[ahP.curr] - cfo[ahP.prev])}`, color: '#EED338' },
+        { label: `Var. Flujo Inv. (${ahP.label})`, value: fmtPct(pctChange(cfi, ahP.curr, ahP.prev), true), note: `${fmtMillions(cfi[ahP.curr] - cfi[ahP.prev])}`, color: '#E9AF32' },
+        { label: `Var. Caja Final (${ahP.label})`, value: fmtPct(pctChange(endCash, ahP.curr, ahP.prev), true), note: `${fmtMillions(endCash[ahP.curr] - endCash[ahP.prev])}`, color: '#20C7F7' }
+      ];
+    }
+
+    function renderModuleSection(secKey) {
+      if (!state.unlocked[secKey]) return;
+      const meta = MODULE_META[secKey];
+      const activeSub = state.subTabs[secKey];
+      const container = document.getElementById(`view-${secKey}`);
+      const highlights = buildHighlights(secKey, activeSub);
+      const ahP = AH_PERIODS[state.ahPeriodIndex];
+
+      const subTabDefs = [
+        { id: 'raw', label: 'DATOS CRUDOS' },
+        { id: 'vertical', label: 'ANÁLISIS VERTICAL' },
+        { id: 'horizontal', label: 'ANÁLISIS HORIZONTAL' }
+      ];
+      const subTabTitles = {
+        raw: 'Datos en Crudo (2021–2025)',
+        vertical: `Análisis Vertical (% sobre ${meta.verticalBaseName})`,
+        horizontal: 'Análisis Horizontal (Variaciones)'
+      };
+
+      container.innerHTML = `
+        <div class="reveal glass-card rounded-2xl p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div>
+              <span class="px-2 py-1 text-[10px] font-tech rounded bg-[#EED338] text-[#030F00] font-bold">MÓDULO ACTIVO</span>
+              <h2 class="text-2xl font-display font-bold text-white mt-2">${meta.title}</h2>
+              <p class="text-xs text-slate-400 mt-1">${meta.subtitle}</p>
+            </div>
+            <div class="flex flex-wrap bg-black/40 rounded-lg p-1 border border-white/10">
+              ${subTabDefs.map(t => {
+                const active = t.id === activeSub;
+                return `<button onclick="setSubTab('${secKey}', '${t.id}')" class="px-4 py-2 rounded text-xs font-tech font-bold transition ${active ? 'bg-[#EED338] text-[#030F00]' : 'text-slate-400 hover:text-white'}">${t.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-tech text-[#20C7F7]">> ${subTabTitles[activeSub]}</h3>
+            ${activeSub === 'horizontal' ? `
+              <div class="flex flex-wrap items-center gap-1.5 bg-white/5 p-1 rounded-lg">
+                <span class="text-[10px] font-tech text-slate-400 px-2">TRAMO:</span>
+                ${AH_PERIODS.map((p, i) => `<button onclick="setAhPeriod(${i})" class="px-2.5 py-1 rounded text-[10px] font-tech font-bold transition ${i === state.ahPeriodIndex ? 'bg-[#EED338] text-[#030F00]' : 'text-slate-400 hover:bg-white/10'}">${p.label}</button>`).join('')}
+              </div>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            ${highlights.map(h => `
+              <div class="p-4 rounded-xl bg-white/5 border border-white/10 relative overflow-hidden">
+                <div class="absolute top-0 left-0 bottom-0 w-1" style="background-color: ${h.color}"></div>
+                <div class="text-[10px] font-tech text-slate-400">${h.label}</div>
+                <div class="text-xl font-display font-bold text-white mt-1">${h.value}</div>
+                <div class="text-[10px] text-slate-500 mt-1">${h.note}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="reveal glass-card rounded-2xl p-6 mt-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <h3 class="text-sm font-tech text-[#EED338]">> TABLA DE DATOS INTERACTIVA</h3>
+            <div class="relative w-full sm:w-64">
+              <input type="text" value="${state.searchQuery[secKey]}" oninput="setSearchQuery('${secKey}', this.value)" placeholder="Filtrar partida..." class="w-full px-3 py-2 text-xs font-tech rounded-lg border border-white/20 bg-black/50 text-white focus:outline-none focus:border-[#EED338]" />
+            </div>
+          </div>
+          <div class="table-scroll overflow-x-auto max-h-[500px] rounded-lg border border-white/10">
+            <table class="w-full text-left border-collapse" id="dynamic-table-${secKey}"></table>
+          </div>
+        </div>
+
+        <div class="reveal glass-card rounded-2xl p-6 mt-6">
+          <h3 class="text-sm font-tech text-[#20C7F7] mb-4">> VISUALIZACIÓN GRÁFICA</h3>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-black/30 rounded-xl p-4 border border-white/5"><div class="relative h-72 w-full"><canvas id="canvas-${secKey}-1"></canvas></div></div>
+            <div class="bg-black/30 rounded-xl p-4 border border-white/5"><div class="relative h-72 w-full"><canvas id="canvas-${secKey}-2"></canvas></div></div>
+          </div>
+        </div>
+      `;
+
+      fillDynamicTable(secKey, activeSub);
+      renderModuleCharts(secKey, activeSub);
+      observeReveals();
+    }
+
+    function setSubTab(secKey, subId) { state.subTabs[secKey] = subId; renderModuleSection(secKey); }
+    function setAhPeriod(periodIdx) { state.ahPeriodIndex = periodIdx; ['bg', 'egyp', 'fe'].forEach(k => { if (state.unlocked[k] && state.subTabs[k] === 'horizontal') renderModuleSection(k); }); }
+    function setSearchQuery(secKey, q) { state.searchQuery[secKey] = q; fillDynamicTable(secKey, state.subTabs[secKey]); }
+
+    function fillDynamicTable(secKey, subTab) {
+      const tableEl = document.getElementById(`dynamic-table-${secKey}`);
+      if (!tableEl) return;
+      const query = (state.searchQuery[secKey] || '').trim().toLowerCase();
+      const rows = DATA[secKey];
+      const baseRow = rows.find(r => r.isBase);
+
+      let theadHtml = '';
+      if (subTab === 'raw' || subTab === 'vertical') {
+        theadHtml = `<thead class="bg-[#030F00] text-slate-300 sticky top-0 z-20"><tr>
+          <th class="sticky-col bg-[#030F00] py-3 px-4 text-[10px] font-tech uppercase min-w-[250px] border-r border-white/10">Partida</th>
+          ${YEARS.map(y => `<th class="py-3 px-4 text-right text-[10px] font-tech min-w-[90px] ${y === state.selectedYear ? 'text-[#EED338] bg-white/5' : ''}">${y}</th>`).join('')}
+        </tr></thead>`;
+      } else {
+        theadHtml = `<thead class="bg-[#030F00] text-slate-300 sticky top-0 z-20"><tr>
+          <th class="sticky-col bg-[#030F00] py-3 px-4 text-[10px] font-tech uppercase min-w-[250px] border-r border-white/10">Partida</th>
+          ${AH_PERIODS.map((p, i) => `<th class="py-3 px-4 text-right text-[10px] font-tech min-w-[100px] ${i === state.ahPeriodIndex ? 'text-[#EED338] bg-white/5' : ''}">${p.label}</th>`).join('')}
+        </tr></thead>`;
+      }
+
+      const tbodyHtml = rows.filter(row => {
+        if (row.type === 'section') return !query;
+        if (!query) return true;
+        return row.label.toLowerCase().includes(query);
+      }).map(row => {
+        if (row.type === 'section') {
+          return `<tr class="bg-white/5 border-y border-white/10"><td colspan="6" class="sticky-col bg-[#030F00] py-2 px-4 text-[10px] font-tech font-bold text-[#EED338]">${row.label}</td></tr>`;
+        }
+        const isSubtotal = row.type === 'subtotal';
+        const isTotal = row.type === 'total';
+        const rowBg = isTotal ? 'bg-[#EED338]/10 font-bold text-[#EED338] border-y border-[#EED338]/30' : isSubtotal ? 'bg-white/[0.02] font-semibold text-white border-y border-white/5' : 'bg-transparent hover:bg-white/5 text-slate-300 border-b border-white/5';
+        const stickyBg = isTotal ? 'bg-[#1A1A1A]' : isSubtotal ? 'bg-[#0F1A0B]' : 'bg-[#030F00]';
+
+        let cellsHtml = '';
+        if (subTab === 'raw') {
+          cellsHtml = row.values.map((v, idx) => `<td class="py-2 px-4 text-right text-xs tabular-nums ${v < 0 ? 'text-red-400' : ''} ${YEARS[idx] === state.selectedYear ? 'bg-white/5' : ''}">${fmtInt(v)}</td>`).join('');
+        } else if (subTab === 'vertical') {
+          cellsHtml = row.values.map((v, idx) => {
+            const baseVal = baseRow.values[idx];
+            const pct = baseVal !== 0 ? (v / baseVal) * 100 : 0;
+            return `<td class="py-2 px-4 text-right text-xs tabular-nums ${pct < 0 ? 'text-red-400' : ''} ${YEARS[idx] === state.selectedYear ? 'bg-white/5' : ''}">${fmtPct(pct)}</td>`;
+          }).join('');
+        } else {
+          cellsHtml = AH_PERIODS.map((p, i) => {
+            const curr = row.values[p.curr], prev = row.values[p.prev];
+            const absDiff = curr - prev;
+            const isSelected = i === state.ahPeriodIndex;
+            if (prev === 0) return `<td class="py-2 px-4 text-right text-xs text-slate-600 ${isSelected ? 'bg-white/5' : ''}">N/A</td>`;
+            const pct = (absDiff / Math.abs(prev)) * 100;
+            let colorClass = 'text-slate-400';
+            if (pct > 0.05) colorClass = 'text-emerald-400';
+            else if (pct < -0.05) colorClass = 'text-red-400';
+            return `<td class="py-2 px-4 text-right text-xs tabular-nums ${colorClass} ${isSelected ? 'bg-white/5' : ''}"><div>${fmtPct(pct, true)}</div><div class="text-[9px] opacity-70">${absDiff >= 0 ? '+' : ''}${fmtInt(absDiff)}</div></td>`;
+          }).join('');
+        }
+
+        return `<tr class="${rowBg}"><td class="sticky-col ${stickyBg} py-2 px-4 text-xs border-r border-white/5">${row.label}</td>${cellsHtml}</tr>`;
+      }).join('');
+
+      tableEl.innerHTML = `${theadHtml}<tbody>${tbodyHtml || `<tr><td colspan="6" class="py-8 text-center text-xs font-tech text-slate-500">SIN RESULTADOS</td></tr>`}</tbody>`;
+    }
+
+    function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+    function renderModuleCharts(secKey, subTab) {
+      const id1 = `canvas-${secKey}-1`, id2 = `canvas-${secKey}-2`;
+      destroyChart(id1); destroyChart(id2);
+      const c1 = document.getElementById(id1), c2 = document.getElementById(id2);
+      if (!c1 || !c2) return;
+      const yrIdx = YEARS.indexOf(state.selectedYear);
+      const ahP = AH_PERIODS[state.ahPeriodIndex];
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.borderColor = 'rgba(255,255,255,0.1)';
+
+      if (secKey === 'bg') {
+        const ac = getVals('bg', 'TOTAL ACTIVO CORRIENTE'), anc = getVals('bg', 'TOTAL ACTIVO NO CORRIENTE');
+        const pc = getVals('bg', 'TOTAL PASIVO CORRIENTE'), pnc = getVals('bg', 'TOTAL PASIVO NO CORRIENTE');
+        const pat = getVals('bg', 'TOTAL PATRIMONIO'), totA = getVals('bg', 'TOTAL ACTIVO');
+        if (subTab === 'raw') {
+          charts[id1] = new Chart(c1, { type: 'bar', data: { labels: YEARS, datasets: [{ label: 'Activo Corriente', data: toM(ac), backgroundColor: '#EED338' }, { label: 'Activo No Corriente', data: toM(anc), backgroundColor: '#20C7F7' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } } });
+          charts[id2] = new Chart(c2, { type: 'bar', data: { labels: YEARS, datasets: [{ label: 'Pasivo Corriente', data: toM(pc), backgroundColor: '#E9AF32' }, { label: 'Pasivo No Corriente', data: toM(pnc), backgroundColor: '#EF4444' }, { label: 'Patrimonio', data: toM(pat), backgroundColor: '#10B981' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } } });
+        } else if (subTab === 'vertical') {
+          charts[id1] = new Chart(c1, { type: 'doughnut', data: { labels: ['Activo Corriente', 'Activo No Corriente'], datasets: [{ data: [+((ac[yrIdx] / totA[yrIdx]) * 100).toFixed(2), +((anc[yrIdx] / totA[yrIdx]) * 100).toFixed(2)], backgroundColor: ['#EED338', '#20C7F7'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: `Estructura del Activo (${state.selectedYear})`, color: '#fff' } } } });
+          charts[id2] = new Chart(c2, { type: 'line', data: { labels: YEARS, datasets: [{ label: 'Patrimonio / Activo (%)', data: pat.map((v, i) => +((v / totA[i]) * 100).toFixed(2)), borderColor: '#10B981', borderWidth: 3, tension: 0.3 }, { label: 'Pasivo Corriente / Activo (%)', data: pc.map((v, i) => +((v / totA[i]) * 100).toFixed(2)), borderColor: '#E9AF32', borderWidth: 3, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Evolución de Estructura (%)', color: '#fff' } } } });
+        } else {
+          const items = [{ lbl: 'Activo Corr.', arr: ac }, { lbl: 'Activo No Corr.', arr: anc }, { lbl: 'Pasivo Corr.', arr: pc }, { lbl: 'Patrimonio', arr: pat }];
+          charts[id1] = new Chart(c1, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. % (${ahP.label})`, data: items.map(x => +(((x.arr[ahP.curr] - x.arr[ahP.prev]) / Math.abs(x.arr[ahP.prev])) * 100).toFixed(2)), backgroundColor: ['#EED338', '#20C7F7', '#E9AF32', '#10B981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Relativa % (${ahP.label})`, color: '#fff' } } } });
+          charts[id2] = new Chart(c2, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. S/ MM`, data: items.map(x => +((x.arr[ahP.curr] - x.arr[ahP.prev]) / 1000).toFixed(1)), backgroundColor: '#ffffff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Absoluta S/ MM (${ahP.label})`, color: '#fff' } } } });
+        }
+        return;
+      }
+
+      if (secKey === 'egyp') {
+        const rev = getVals('egyp', 'TOTAL INGRESOS OPERATIVOS'), gross = getVals('egyp', 'UTILIDAD BRUTA');
+        const ebit = getVals('egyp', 'UTILIDAD OPERATIVA'), net = getVals('egyp', 'UTILIDAD NETA DEL AÑO');
+        if (subTab === 'raw') {
+          charts[id1] = new Chart(c1, { type: 'bar', data: { labels: YEARS, datasets: [{ label: 'Ingresos', data: toM(rev), backgroundColor: '#ffffff' }, { label: 'Ut. Bruta', data: toM(gross), backgroundColor: '#EED338' }, { label: 'EBIT', data: toM(ebit), backgroundColor: '#E9AF32' }] }, options: { responsive: true, maintainAspectRatio: false } });
+          charts[id2] = new Chart(c2, { type: 'line', data: { labels: YEARS, datasets: [{ label: 'Utilidad Neta (S/ MM)', data: toM(net), borderColor: '#20C7F7', backgroundColor: '#20C7F7', borderWidth: 3, pointRadius: 5, tension: 0.3, fill: true }] }, options: { responsive: true, maintainAspectRatio: false } });
+        } else if (subTab === 'vertical') {
+          charts[id1] = new Chart(c1, { type: 'line', data: { labels: YEARS, datasets: [{ label: 'Margen Bruto (%)', data: gross.map((v, i) => +((v / rev[i]) * 100).toFixed(2)), borderColor: '#ffffff', borderWidth: 3, tension: 0.3 }, { label: 'Margen Operativo (%)', data: ebit.map((v, i) => +((v / rev[i]) * 100).toFixed(2)), borderColor: '#E9AF32', borderWidth: 3, tension: 0.3 }, { label: 'Margen Neto (%)', data: net.map((v, i) => +((v / rev[i]) * 100).toFixed(2)), borderColor: '#20C7F7', borderWidth: 3, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Márgenes (%)', color: '#fff' } } } });
+          charts[id2] = new Chart(c2, { type: 'bar', data: { labels: ['Ut. Bruta %', 'EBIT %', 'Ut. Neta %'], datasets: [{ label: `${state.selectedYear} (%)`, data: [+((gross[yrIdx] / rev[yrIdx]) * 100).toFixed(2), +((ebit[yrIdx] / rev[yrIdx]) * 100).toFixed(2), +((net[yrIdx] / rev[yrIdx]) * 100).toFixed(2)], backgroundColor: ['#EED338', '#E9AF32', '#20C7F7'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Márgenes ${state.selectedYear}`, color: '#fff' } } } });
+        } else {
+          const items = [{ lbl: 'Ingresos', arr: rev }, { lbl: 'Ut. Bruta', arr: gross }, { lbl: 'EBIT', arr: ebit }, { lbl: 'Ut. Neta', arr: net }];
+          charts[id1] = new Chart(c1, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. %`, data: items.map(x => +(((x.arr[ahP.curr] - x.arr[ahP.prev]) / Math.abs(x.arr[ahP.prev])) * 100).toFixed(2)), backgroundColor: ['#ffffff', '#EED338', '#E9AF32', '#20C7F7'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Relativa % (${ahP.label})`, color: '#fff' } } } });
+          charts[id2] = new Chart(c2, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. S/ MM`, data: items.map(x => +((x.arr[ahP.curr] - x.arr[ahP.prev]) / 1000).toFixed(1)), backgroundColor: '#E9AF32' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Absoluta S/ MM (${ahP.label})`, color: '#fff' } } } });
+        }
+        return;
+      }
+
+      const cfo = getVals('fe', 'FLUJO NETO DE OPERACIÓN'), cfi = getVals('fe', 'FLUJO NETO DE INVERSIÓN');
+      const cff = getVals('fe', 'FLUJO NETO DE FINANCIAMIENTO'), endCash = getVals('fe', 'EFECTIVO AL FINAL DEL AÑO');
+      const coll = getVals('fe', 'Cobranzas a clientes y terceros');
+      if (subTab === 'raw') {
+        charts[id1] = new Chart(c1, { type: 'bar', data: { labels: YEARS, datasets: [{ label: 'Operación', data: toM(cfo), backgroundColor: '#EED338' }, { label: 'Inversión', data: toM(cfi), backgroundColor: '#EF4444' }, { label: 'Financiamiento', data: toM(cff), backgroundColor: '#20C7F7' }] }, options: { responsive: true, maintainAspectRatio: false } });
+        charts[id2] = new Chart(c2, { type: 'line', data: { labels: YEARS, datasets: [{ label: 'Efectivo Final (S/ MM)', data: toM(endCash), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.2)', borderWidth: 3, pointRadius: 5, tension: 0.3, fill: true }] }, options: { responsive: true, maintainAspectRatio: false } });
+      } else if (subTab === 'vertical') {
+        charts[id1] = new Chart(c1, { type: 'line', data: { labels: YEARS, datasets: [{ label: 'Flujo Op. / Cobranzas (%)', data: cfo.map((v, i) => +((v / coll[i]) * 100).toFixed(2)), borderColor: '#E9AF32', borderWidth: 3, tension: 0.3 }, { label: 'Flujo Inv. / Cobranzas (%)', data: cfi.map((v, i) => +((v / coll[i]) * 100).toFixed(2)), borderColor: '#ffffff', borderWidth: 3, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Flujos / Cobranzas (%)', color: '#fff' } } } });
+        charts[id2] = new Chart(c2, { type: 'bar', data: { labels: ['Operación %', 'Inversión %', 'Financiamiento %'], datasets: [{ label: `${state.selectedYear} (%)`, data: [+((cfo[yrIdx] / coll[yrIdx]) * 100).toFixed(2), +((cfi[yrIdx] / coll[yrIdx]) * 100).toFixed(2), +((cff[yrIdx] / coll[yrIdx]) * 100).toFixed(2)], backgroundColor: ['#EED338', '#EF4444', '#20C7F7'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Estructura de Caja ${state.selectedYear}`, color: '#fff' } } } });
+      } else {
+        const items = [{ lbl: 'Operación', arr: cfo }, { lbl: 'Inversión', arr: cfi }, { lbl: 'Financiamiento', arr: cff }, { lbl: 'Caja Final', arr: endCash }];
+        charts[id1] = new Chart(c1, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. %`, data: items.map(x => +(((x.arr[ahP.curr] - x.arr[ahP.prev]) / Math.abs(x.arr[ahP.prev])) * 100).toFixed(2)), backgroundColor: ['#EED338', '#EF4444', '#20C7F7', '#10B981'] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Relativa % (${ahP.label})`, color: '#fff' } } } });
+        charts[id2] = new Chart(c2, { type: 'bar', data: { labels: items.map(x => x.lbl), datasets: [{ label: `Var. S/ MM`, data: items.map(x => +((x.arr[ahP.curr] - x.arr[ahP.prev]) / 1000).toFixed(1)), backgroundColor: '#20C7F7' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Variación Absoluta S/ MM (${ahP.label})`, color: '#fff' } } } });
+      }
+    }
+
+    function initOverviewCharts() {
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.color = '#94a3b8';
+
+      const rev = getVals('egyp', 'TOTAL INGRESOS OPERATIVOS');
+      const gross = getVals('egyp', 'UTILIDAD BRUTA');
+      const ebit = getVals('egyp', 'UTILIDAD OPERATIVA');
+      const net = getVals('egyp', 'UTILIDAD NETA DEL AÑO');
+
+      charts.overviewBars = new Chart(document.getElementById('chart-overview-bars'), {
+        type: 'bar',
+        data: {
+          labels: YEARS,
+          datasets: [
+            { type: 'line', label: 'Utilidad Neta', data: toM(net), borderColor: '#20C7F7', backgroundColor: '#20C7F7', borderWidth: 3, pointRadius: 5, pointBackgroundColor: '#030F00', pointBorderColor: '#20C7F7', pointBorderWidth: 2, tension: 0.3, yAxisID: 'y1', order: 0 },
+            { label: 'Ingresos', data: toM(rev), backgroundColor: '#ffffff', borderRadius: 4, order: 1 },
+            { label: 'Ut. Bruta', data: toM(gross), backgroundColor: '#EED338', borderRadius: 4, order: 2 },
+            { label: 'EBIT', data: toM(ebit), backgroundColor: '#E9AF32', borderRadius: 4, order: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#fff', font: { size: 10 } } },
+            tooltip: { backgroundColor: '#030F00', titleColor: '#EED338', bodyColor: '#fff', padding: 12, cornerRadius: 8, borderColor: '#EED338', borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { position: 'left', grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: (v) => `S/ ${v}M` } },
+            y1: { position: 'right', min: 0, max: 700, grid: { drawOnChartArea: false }, ticks: { color: '#20C7F7', callback: (v) => `S/ ${v}M` } }
+          }
+        }
+      });
+
+      const mBruto = rev.map((r, i) => +((gross[i] / r) * 100).toFixed(2));
+      const mOp = rev.map((r, i) => +((ebit[i] / r) * 100).toFixed(2));
+      const mNeto = rev.map((r, i) => +((net[i] / r) * 100).toFixed(2));
+
+      charts.overviewMargins = new Chart(document.getElementById('chart-overview-margins'), {
+        type: 'line',
+        data: {
+          labels: YEARS,
+          datasets: [
+            { label: 'Margen Bruto', data: mBruto, borderColor: '#ffffff', borderWidth: 2, tension: 0.3 },
+            { label: 'Margen Operativo', data: mOp, borderColor: '#E9AF32', borderWidth: 2, tension: 0.3 },
+            { label: 'Margen Neto', data: mNeto, borderColor: '#20C7F7', borderWidth: 2, tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#fff', boxWidth: 10, font: { size: 10 } } },
+            tooltip: { backgroundColor: '#030F00', titleColor: '#EED338', bodyColor: '#fff', padding: 12, cornerRadius: 8, borderColor: '#EED338', borderWidth: 1 }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { min: 0, max: 32, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: (v) => `${v}%` } }
+          }
+        }
+      });
+    }
+
+    function attachTilt() {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const cx = rect.width / 2, cy = rect.height / 2;
+          const rx = ((y - cy) / cy) * -8;
+          const ry = ((x - cx) / cx) * 8;
+          card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    let revealObserver;
+    function observeReveals() {
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e, i) => {
+          if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('visible'), i * 100);
+            revealObserver.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => {
+        if (!el.classList.contains('visible')) revealObserver.observe(el);
+      });
+    }
+
+    const heroBg = document.getElementById('hero-bg');
+    if (heroBg) {
+      document.addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 20;
+        const y = (e.clientY / window.innerHeight - 0.5) * 20;
+        heroBg.style.transform = `scale(1.05) translate(${x}px, ${y}px)`;
+      });
+    }
+
+    document.querySelectorAll('.magnetic-btn').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = '';
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.body.style.overflow = 'hidden';
+      createParticles();
+      renderYearSelector();
+      updateUnlockUI();
+      setTab('resumen');
+      renderKPIs();
+      initOverviewCharts();
+      attachTilt();
+    });
+  </script>
+</body>
+</html>
